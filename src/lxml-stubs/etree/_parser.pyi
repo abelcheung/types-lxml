@@ -310,7 +310,7 @@ class ETCompatXMLParser(XMLParser[_ET_co]):
         schema: XMLSchema | None = None,
         huge_tree: bool = False,
         remove_blank_text: bool = False,
-        resolve_entities: bool | Literal["internal"] = True,
+        resolve_entities: bool | Literal["internal"] = "internal",
         strip_cdata: bool = True,
         compact: bool = True,
     ) -> ETCompatXMLParser[_ET_co]: ...
