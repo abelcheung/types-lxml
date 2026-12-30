@@ -77,6 +77,7 @@ def makeparser(
     dtd_validation: bool = False,
     load_dtd: bool = False,
     no_network: bool = True,
+    decompress: bool = False,
     ns_clean: bool = False,
     recover: bool = False,
     schema: etree.XMLSchema | None = None,
