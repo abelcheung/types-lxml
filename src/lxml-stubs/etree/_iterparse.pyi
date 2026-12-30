@@ -69,6 +69,7 @@ class iterparse(Iterator[_T_co]):
         html: Literal[True],
         recover: bool | None = None,
         schema: XMLSchema | None = None,
+        chunk_size: int = 32768,
     ) -> iterparse[tuple[Literal["start", "end", "comment", "pi"], _Element]]: ...
     @overload  # element-only events
     def __new__(
@@ -83,7 +84,7 @@ class iterparse(Iterator[_T_co]):
         no_network: bool = True,
         remove_blank_text: bool = False,
         compact: bool = True,
-        resolve_entities: bool = True,
+        resolve_entities: bool | Literal["internal"] = "internal",
         remove_comments: bool = False,
         remove_pis: bool = False,
         strip_cdata: bool = True,
@@ -93,6 +94,7 @@ class iterparse(Iterator[_T_co]):
         huge_tree: bool = False,
         collect_ids: bool = True,
         schema: XMLSchema | None = None,
+        chunk_size: int = 32768,
     ) -> iterparse[tuple[Literal["start", "end", "comment", "pi"], _Element]]: ...
     @overload  # NS-only events
     def __new__(
@@ -107,7 +109,7 @@ class iterparse(Iterator[_T_co]):
         no_network: bool = True,
         remove_blank_text: bool = False,
         compact: bool = True,
-        resolve_entities: bool = True,
+        resolve_entities: bool | Literal["internal"] = "internal",
         remove_comments: bool = False,
         remove_pis: bool = False,
         strip_cdata: bool = True,
@@ -117,6 +119,7 @@ class iterparse(Iterator[_T_co]):
         huge_tree: bool = False,
         collect_ids: bool = True,
         schema: XMLSchema | None = None,
+        chunk_size: int = 32768,
     ) -> iterparse[
         tuple[Literal["start-ns"], tuple[str, str]] | tuple[Literal["end-ns"], None]
     ]: ...
@@ -133,7 +136,7 @@ class iterparse(Iterator[_T_co]):
         no_network: bool = True,
         remove_blank_text: bool = False,
         compact: bool = True,
-        resolve_entities: bool = True,
+        resolve_entities: bool | Literal["internal"] = "internal",
         remove_comments: bool = False,
         remove_pis: bool = False,
         strip_cdata: bool = True,
@@ -143,6 +146,7 @@ class iterparse(Iterator[_T_co]):
         huge_tree: bool = False,
         collect_ids: bool = True,
         schema: XMLSchema | None = None,
+        chunk_size: int = 32768,
     ) -> iterparse[
         tuple[Literal["start", "end", "comment", "pi"], _Element]
         | tuple[Literal["start-ns"], tuple[str, str]]
@@ -160,7 +164,7 @@ class iterparse(Iterator[_T_co]):
         no_network: bool = True,
         remove_blank_text: bool = False,
         compact: bool = True,
-        resolve_entities: bool = True,
+        resolve_entities: bool | Literal["internal"] = "internal",
         remove_comments: bool = False,
         remove_pis: bool = False,
         strip_cdata: bool = True,
@@ -170,6 +174,7 @@ class iterparse(Iterator[_T_co]):
         huge_tree: bool = False,
         collect_ids: bool = True,
         schema: XMLSchema | None = None,
+        chunk_size: int = 32768,
     ) -> iterparse[tuple[Literal["end"], _Element]]: ...
     def __next__(self) -> _T_co: ...
     # root property only present after parsing is done

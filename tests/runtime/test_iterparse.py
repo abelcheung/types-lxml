@@ -7,7 +7,13 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from lxml.etree import _Element as _Element, _ElementTree, iterparse, iterwalk
+from lxml.etree import (
+    LXML_VERSION,
+    _Element as _Element,
+    _ElementTree,
+    iterparse,
+    iterwalk,
+)
 from lxml.html import HtmlElement
 
 if sys.version_info >= (3, 11):
@@ -100,6 +106,23 @@ class TestIterparse:
 
     def test_xml_default_event(self, svg_filepath: Path) -> None:
         walker = iterparse(svg_filepath)
+        reveal_type(walker)
+        for event, elem in walker:
+            reveal_type(event)
+            reveal_type(elem)
+
+    def test_resolve_entities_arg(self, svg_filepath: Path) -> None:
+        walker = iterparse(svg_filepath, resolve_entities="internal")
+        reveal_type(walker)
+        for event, elem in walker:
+            reveal_type(event)
+            reveal_type(elem)
+
+    @pytest.mark.skipif(
+        LXML_VERSION < (6, 1), reason="chunk_size argument was added in lxml 6.1"
+    )
+    def test_chunk_size_arg(self, svg_filepath: Path) -> None:
+        walker = iterparse(svg_filepath, chunk_size=64)
         reveal_type(walker)
         for event, elem in walker:
             reveal_type(event)
