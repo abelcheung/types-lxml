@@ -11,13 +11,14 @@ from typing import (
     TypeVar,
     final,
     overload,
+    type_check_only,
 )
 from typing_extensions import disjoint_base
 
 from .. import _types as _t
 from .._types import _CSSTransArg
 from ._module_misc import CDATA, DocInfo, QName
-from ._parser import CustomTargetParser
+from ._parser import CustomTargetParser, RecoveringXMLParser
 from ._xslt import XSLTAccessControl, XSLTExtension, _Stylesheet_Param, _XSLTResultTree
 
 if sys.version_info >= (3, 10):
@@ -701,6 +702,14 @@ class _ElementTree(Generic[_t._ET_co]):
         *,
         file: None = None,
     ) -> _ElementTree[_t._ET_co]: ...
+    @overload  # from file source, recovering parser
+    def __new__(
+        cls,
+        element: None = None,
+        *,
+        file: _t._FileReadSource,
+        parser: RecoveringXMLParser[_t._ET_co],
+    ) -> RecoveredElementTree[_t._ET_co]: ...
     @overload  # from file source, standard parser
     def __new__(
         cls,
@@ -729,6 +738,26 @@ class _ElementTree(Generic[_t._ET_co]):
     def parser(self) -> _t._DefEtreeParsers[_t._ET_co] | None: ...
     @property
     def docinfo(self) -> DocInfo: ...
+    @overload  # recovering parser
+    def parse(  # type: ignore[overload-overlap]  # pyright: ignore[reportOverlappingOverload]
+        self,
+        source: _t._FileReadSource,
+        parser: RecoveringXMLParser[_ET2_co],
+        *,
+        base_url: str | bytes | None = None,
+    ) -> _ET2_co | None:
+        """Updates self with the content of source and returns its root.
+
+        Annotation
+        ----------
+        This overload handles the case where a parser created with
+        `recover=True` is supplied, which returns `None` when the source
+        contains no element.
+
+        See Also
+        --------
+        - [API Documentation](https://lxml.de/apidoc/lxml.etree.html#lxml.etree._ElementTree.parse)
+        """
     @overload  # common parser
     def parse(
         self,
@@ -999,6 +1028,19 @@ class _ElementTree(Generic[_t._ET_co]):
     ) -> None: ...
 
 ElementTree: TypeAlias = _ElementTree
+
+@type_check_only
+class RecoveredElementTree(_ElementTree[_t._ET_co]):
+    """Stub-only class of `ElementTree` parsed with a parser created with
+    `recover=True`.
+
+    Annotation
+    ----------
+    When the source contains no element at all, the recovering parser
+    produces a tree without root element: `getroot()` returns `None`, and
+    most other methods raise `AssertionError`.
+    """
+    def getroot(self) -> _t._ET_co | None: ...  # type: ignore[override]  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[invalid-method-override]  # pyrefly: ignore[bad-override]
 
 # Behaves like MutableMapping but deviates a lot in details
 @final

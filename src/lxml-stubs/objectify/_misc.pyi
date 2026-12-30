@@ -12,6 +12,7 @@ from .._types import (
     _FileReadSource,
     _TextArg,
 )
+from ..etree._parser import RecoveringXMLParser
 from ._element import ObjectifiedDataElement, ObjectifiedElement
 
 _T = TypeVar("_T")
@@ -70,6 +71,41 @@ def set_default_parser(
 
 # All XMLParser() arguments, except that remove_black_text
 # default value is True
+@overload
+def makeparser(
+    *,
+    encoding: _TextArg | None = None,
+    attribute_defaults: bool = False,
+    dtd_validation: bool = False,
+    load_dtd: bool = False,
+    no_network: bool = True,
+    ns_clean: bool = False,
+    recover: Literal[True],
+    schema: etree.XMLSchema | None = None,
+    huge_tree: bool = False,
+    remove_blank_text: bool = True,
+    resolve_entities: bool | Literal["internal"] = "internal",
+    remove_comments: bool = False,
+    remove_pis: bool = False,
+    strip_cdata: bool = True,
+    collect_ids: bool = True,
+    compact: bool = True,
+) -> RecoveringXMLParser[ObjectifiedElement]:
+    """Create a new XML parser for objectify trees.
+
+    Annotation
+    ----------
+    This overload handles the case where `recover=True` is passed. The
+    `lxml.etree` parse functions using such a parser return `None` (or a
+    tree whose `getroot()` returns `None`) when the input contains no
+    element.
+
+    See Also
+    --------
+    - [API Documentation](https://lxml.de/apidoc/lxml.objectify.html#lxml.objectify.makeparser)
+    """
+
+@overload
 def makeparser(
     *,
     encoding: _TextArg | None = None,

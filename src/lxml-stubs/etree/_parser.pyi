@@ -140,6 +140,42 @@ class XMLParser(Generic[_ET_co]):
         load_dtd: bool = False,
         no_network: bool = True,
         ns_clean: bool = False,
+        recover: Literal[True],
+        schema: XMLSchema | None = None,
+        huge_tree: bool = False,
+        remove_blank_text: bool = False,
+        resolve_entities: bool | Literal["internal"] = "internal",
+        remove_comments: bool = False,
+        remove_pis: bool = False,
+        strip_cdata: bool = True,
+        collect_ids: bool = True,
+        compact: bool = True,
+    ) -> RecoveringXMLParser[_ET_co]:
+        """The XML Parser. Parsers can be supplied as additional argument
+        to various parse functions of the lxml API.
+
+        Annotation
+        ----------
+        This overload handles the case where `recover=True` is passed.
+        Such a parser returns no root element for input that contains no
+        element at all, so the parse functions using it return `None` (or a
+        tree whose `getroot()` returns `None`) where they would otherwise
+        raise `XMLSyntaxError`.
+
+        See Also
+        --------
+        - [API Documentation](https://lxml.de/apidoc/lxml.etree.html#lxml.etree.XMLParser)
+        """
+    @overload
+    def __new__(
+        cls,
+        *,
+        encoding: _TextArg | None = None,
+        attribute_defaults: bool = False,
+        dtd_validation: bool = False,
+        load_dtd: bool = False,
+        no_network: bool = True,
+        ns_clean: bool = False,
         recover: bool = False,
         schema: XMLSchema | None = None,
         huge_tree: bool = False,
@@ -244,6 +280,32 @@ class XMLParser(Generic[_ET_co]):
         """Terminates feeding data to this parser. This tells the parser to
         process any remaining data in the feed buffer, and then returns the root
         Element of the tree that was parsed.
+
+        See Also
+        --------
+        - [API Documentation](https://lxml.de/apidoc/lxml.etree.html#lxml.etree.XMLParser.close)
+        """
+
+@type_check_only
+class RecoveringXMLParser(XMLParser[_ET_co]):
+    """Stub-only class of `XMLParser` created with `recover=True`.
+
+    Annotation
+    ----------
+    A recovering parser does not raise `XMLSyntaxError` for input that
+    contains no element at all, such as whitespace or text that is not XML.
+    The resulting document has no root element instead, so the parse
+    functions using this parser return `None` instead of the root element,
+    or an `ElementTree` whose `getroot()` returns `None`.
+    """
+    def close(self) -> _ET_co | None:  # type: ignore[override]  # pyright: ignore[reportIncompatibleMethodOverride]  # ty: ignore[invalid-method-override]  # pyrefly: ignore[bad-override]
+        """Terminates feeding data to this parser. This tells the parser to
+        process any remaining data in the feed buffer, and then returns the root
+        Element of the tree that was parsed.
+
+        Annotation
+        ----------
+        Returns `None` if the data fed to the parser contains no element.
 
         See Also
         --------
