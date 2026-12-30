@@ -36,8 +36,8 @@ from .._types import (
     _OutputMethodArg,
     _TextArg,
 )
-from ._element import _Element, _ElementTree
-from ._parser import CustomTargetParser, HTMLParser, XMLParser
+from ._element import RecoveredElementTree, _Element, _ElementTree
+from ._parser import CustomTargetParser, HTMLParser, RecoveringXMLParser, XMLParser
 
 _T = TypeVar("_T")
 
@@ -108,6 +108,27 @@ def HTML(
     """
 
 @overload
+def XML(  # type: ignore[overload-overlap]  # pyright: ignore[reportOverlappingOverload]
+    text: str | Buffer,
+    parser: RecoveringXMLParser[_ET_co],
+    *,
+    base_url: str | bytes | None = None,
+) -> _ET_co | None:
+    """Parses an XML document or fragment from a string constant.
+    Returns the root node (or the result returned by a parser target).
+
+    Annotation
+    ----------
+    This overload handles the case where a parser created with
+    `recover=True` is supplied, which returns `None` when the
+    input contains no element.
+
+    See Also
+    --------
+    [API Documentation](https://lxml.de/apidoc/lxml.etree.html#lxml.etree.XML)
+    """
+
+@overload
 def XML(
     text: str | Buffer,
     parser: XMLParser[_ET_co],
@@ -173,6 +194,26 @@ def XML(
     [API Documentation](https://lxml.de/apidoc/lxml.etree.html#lxml.etree.XML)
     """
 
+@overload  # recovering parser
+def parse(
+    source: _FileReadSource,
+    parser: RecoveringXMLParser[_ET_co],
+    *,
+    base_url: str | bytes | None = None,
+) -> RecoveredElementTree[_ET_co]:
+    """Return an ElementTree object loaded with source elements.
+
+    Annotation
+    ----------
+    This overload handles the case where a parser created with
+    `recover=True` is supplied, which returns a tree whose `getroot()` is `None` when the
+    input contains no element.
+
+    See Also
+    --------
+    [API Documentation](https://lxml.de/apidoc/lxml.etree.html#lxml.etree.parse)
+    """
+
 @overload  # common parser
 def parse(
     source: _FileReadSource,
@@ -235,6 +276,27 @@ def parse(
     See Also
     --------
     [API Documentation](https://lxml.de/apidoc/lxml.etree.html#lxml.etree.parse)
+    """
+
+@overload  # recovering parser
+def fromstring(  # type: ignore[overload-overlap]  # pyright: ignore[reportOverlappingOverload]
+    text: str | Buffer,
+    parser: RecoveringXMLParser[_ET_co],
+    *,
+    base_url: str | bytes | None = None,
+) -> _ET_co | None:
+    """Parses an XML document or fragment from a string.
+    Returns the root node (or the result returned by a parser target).
+
+    Annotation
+    ----------
+    This overload handles the case where a parser created with
+    `recover=True` is supplied, which returns `None` when the
+    input contains no element.
+
+    See Also
+    --------
+    [API Documentation](https://lxml.de/apidoc/lxml.etree.html#lxml.etree.fromstring)
     """
 
 @overload  # common parser
@@ -317,6 +379,25 @@ def fromstringlist(
     ----------
     This `@overload` is a guard against using single string as input, which is
     specifically disallowed in source but permitted in typing.
+
+    See Also
+    --------
+    [API Documentation](https://lxml.de/apidoc/lxml.etree.html#lxml.etree.fromstringlist)
+    """
+
+@overload  # recovering parser
+def fromstringlist(  # type: ignore[overload-overlap]  # pyright: ignore[reportOverlappingOverload]
+    strings: Iterable[str | bytes],
+    parser: RecoveringXMLParser[_ET_co],
+) -> _ET_co | None:
+    """Parses an XML document from a sequence of strings.
+    Returns the root node (or the result returned by a parser target).
+
+    Annotation
+    ----------
+    This overload handles the case where a parser created with
+    `recover=True` is supplied, which returns `None` when the
+    input contains no element.
 
     See Also
     --------
